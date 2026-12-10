@@ -67,6 +67,28 @@ def info(url: str, req: Request, token: str | None = None):
     j = json.loads(r.stdout)
     return {"title": j.get("title"), "duration": j.get("duration"), "uploader": j.get("uploader"), "thumbnail": j.get("thumbnail")}
 
+@app.get("/channel")
+def channel(url: str, req: Request, n: int = 12, token: str | None = None):
+    """Most-viewed recent videos on a YouTube channel (titles, links, thumbnails). Counts toward the daily limit."""
+    check(req, token)
+    url = safe_url(url)
+    if "instagram.com" in url:
+        raise HTTPException(400, "For Instagram, paste a single Reel link in Studio")
+    base = re.sub(r"/(videos|shorts|streams|featured)/?$", "", url.rstrip("/"))
+    if not re.search(r"youtube\.com/(@[\w.-]+|channel/[\w-]+|c/[\w.-]+|user/[\w.-]+)$", base):
+        raise HTTPException(400, "Paste a channel link like youtube.com/@yourchannel")
+    limit(req)
+    r = subprocess.run(ytdlp_base() + ["--flat-playlist", "-J", "--playlist-end", "40", base + "/videos"], capture_output=True, text=True, timeout=90)
+    if r.returncode: raise HTTPException(400, friendly(r.stderr))
+    j = json.loads(r.stdout); out = []
+    for e in j.get("entries") or []:
+        if not e.get("id"): continue
+        th = (e.get("thumbnails") or [{}])[-1].get("url") or f"https://i.ytimg.com/vi/{e['id']}/hqdefault.jpg"
+        out.append({"id": e["id"], "title": e.get("title") or "", "url": f"https://www.youtube.com/watch?v={e['id']}",
+                    "views": e.get("view_count") or 0, "duration": e.get("duration") or 0, "thumbnail": th})
+    out.sort(key=lambda v: -v["views"])
+    return {"channel": j.get("channel") or j.get("uploader") or j.get("title") or "", "total": len(out), "videos": out[:max(1, min(n, 40))]}
+
 @app.get("/fetch")
 def fetch(url: str, req: Request, token: str | None = None):
     check(req, token)
