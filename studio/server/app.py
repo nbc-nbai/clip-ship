@@ -6,6 +6,8 @@ Env vars:
                    Browsers from these sites are trusted without a token.
   MAX_MINUTES      longest video allowed (default 20).
   PER_IP_DAILY     link imports per visitor IP per day (default 10; 0 = no limit).
+  ALLOWED_HOSTS    sites links may come from (default: youtube.com,youtu.be,instagram.com).
+  MAX_MB           largest download in MB (default 500).
   YTDLP_COOKIES    optional. Netscape cookies.txt contents, helps when YouTube asks "confirm you're not a bot".
 """
 import os, tempfile, shutil, glob, re, subprocess, json
@@ -16,11 +18,20 @@ from starlette.background import BackgroundTask
 
 TOKEN = os.environ.get("CLIPSHIP_TOKEN", "")
 MAX_MIN = float(os.environ.get("MAX_MINUTES", "20"))
+HOSTS = [h.strip().lower() for h in os.environ.get("ALLOWED_HOSTS", "youtube.com,youtu.be,instagram.com").split(",") if h.strip()]
+MAX_MB = int(os.environ.get("MAX_MB", "500"))
+from urllib.parse import urlparse
+def safe_url(url: str) -> str:
+    u = urlparse(url.strip())
+    host = (u.hostname or "").lower()
+    if u.scheme != "https" or not any(host == h or host.endswith("." + h) for h in HOSTS):
+        raise HTTPException(400, "Only YouTube and Instagram links are supported")
+    return u.geturl()
 PER_IP = int(os.environ.get("PER_IP_DAILY", "10")); _uses = {}
 def limit(req: Request):
     if not PER_IP: return
     import datetime as _d
-    ip = (req.headers.get("x-forwarded-for", "") or (req.client.host if req.client else "")).split(",")[0].strip()
+    ip = (req.headers.get("x-forwarded-for", "") or (req.client.host if req.client else "")).split(",")[-1].strip()
     k = (ip, _d.date.today().isoformat()); _uses[k] = _uses.get(k, 0) + 1
     if _uses[k] > PER_IP: raise HTTPException(429, f"Daily import limit reached ({PER_IP}). Try tomorrow, upload the file instead, or self-host clip-ship.")
 ORIGINS = [o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "*").split(",") if o.strip()]
@@ -50,6 +61,7 @@ def health(): return {"ok": True}
 @app.get("/info")
 def info(url: str, req: Request, token: str | None = None):
     check(req, token)
+    url = safe_url(url)
     r = subprocess.run(ytdlp_base() + ["-J", url], capture_output=True, text=True, timeout=60)
     if r.returncode: raise HTTPException(400, friendly(r.stderr))
     j = json.loads(r.stdout)
@@ -58,11 +70,11 @@ def info(url: str, req: Request, token: str | None = None):
 @app.get("/fetch")
 def fetch(url: str, req: Request, token: str | None = None):
     check(req, token)
-    if not re.match(r"^https?://", url): raise HTTPException(400, "Not a link")
+    url = safe_url(url)
     limit(req)
     d = tempfile.mkdtemp()
     cmd = ytdlp_base() + [
-        "--match-filter", f"duration <=? {int(MAX_MIN*60)}",
+        "--match-filter", f"duration <=? {int(MAX_MIN*60)}", "--max-filesize", f"{MAX_MB}M", "--ignore-config",
         "-f", "bv*[height<=1920][ext=mp4]+ba[ext=m4a]/b[ext=mp4]/bv*+ba/b",
         "--merge-output-format", "mp4", "-o", f"{d}/%(title).80s.%(ext)s", url]
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=900)

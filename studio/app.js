@@ -6,6 +6,7 @@ env.backends.onnx.wasm.wasmPaths = new URL('./vendor/', import.meta.url).href;
 
 const W = 1080, H = 1920, FPS = 30, HOOK_SECS = 4, END_SECS = 3;
 const $ = (id) => document.getElementById(id);
+const escH = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // ---------- brand presets ----------
 const DEFAULT_PRESETS = {
@@ -24,7 +25,7 @@ const getVal = (id) => $(id).type === 'checkbox' ? $(id).checked : $(id).value;
 const setVal = (id, v) => { if ($(id).type === 'checkbox') $(id).checked = !!v; else $(id).value = v; };
 
 function fillPresetSelect(sel) {
-  $('preset').innerHTML = Object.keys(presets).map(n => `<option>${n}</option>`).join('') + '<option value="__new">+ New brand…</option>';
+  $('preset').innerHTML = Object.keys(presets).map(n => `<option>${escH(n)}</option>`).join('') + '<option value="__new">+ New brand…</option>';
   $('preset').value = sel;
 }
 function applyPreset(n) {
@@ -58,7 +59,7 @@ $('brollIn').onchange = async (e) => {
     const tags = new Set(f.name.toLowerCase().replace(/\.[a-z0-9]+$/, '').split(/[^a-z0-9]+/).filter(t => t.length > 2 && !STOP.has(t) && !/^\d+$/.test(t)));
     broll.push({ img, tags, name: f.name });
   }
-  $('brollList').innerHTML = broll.map(b => `<img src="${b.img.src}" title="${b.name}: ${[...b.tags].join(', ')}">`).join('');
+  $('brollList').innerHTML = broll.map(b => `<img src="${b.img.src}" title="${escH(b.name + ': ' + [...b.tags].join(', '))}">`).join('');
 };
 
 // ---------- emoji keywords ----------
@@ -329,7 +330,7 @@ function addFiles(files) {
       <div class="meta">
         <div class="titlerow"><div class="name"></div><span class="chip">Ready</span></div>
         <div><div class="lbl" style="margin-bottom:6px">Hook · first 4 seconds</div>
-          <textarea class="hook" rows="2" placeholder="WE BUILT A CONTAINER | FOR NASA"></textarea></div>
+          <textarea class="hook" rows="2" placeholder="THE BEFORE AND AFTER | YOU HAVE TO SEE"></textarea></div>
         <label class="toggle"><input type="checkbox" class="cap" checked><span class="sw"></span>Captions <small>· turn off if the video already has them</small></label>
         <div class="actions">
           <div class="seg"><button class="pv">Captions</button><button class="pvh">Hook</button><button class="pve">End card</button></div>
@@ -368,7 +369,7 @@ async function run(item) {
   try {
     const { blob, ext } = await render(item, (s) => st.textContent = s, (f) => { bar.parentElement.classList.add('det'); bar.style.width = `${Math.round(f * 100)}%`; st.textContent = `Rendering… ${Math.round(f * 100)}%`; });
     const url = URL.createObjectURL(blob), name = item.file.name.replace(/\.[^.]+$/, '') + `_clipship.${ext}`; item.outUrl = url;
-    out.innerHTML = `<a class="dl" href="${url}" download="${name}">${ICON.dl} Download</a>`;
+    out.innerHTML = `<a class="dl" href="${url}" download="${escH(name)}">${ICON.dl} Download</a>`;
     st.textContent = `Done · ${(blob.size / 1e6).toFixed(1)} MB ${ext.toUpperCase()} · click the thumbnail to watch`; bar.style.width = '100%'; setChip(item, 'Rendered', 'ok'); if (!unlocked()) { bumpUse(); updateGate(); }
   } catch (e) { console.error(e); st.textContent = 'Error: ' + e.message; setChip(item, 'Error', 'err'); }
   item.el.querySelectorAll('button').forEach(b => b.disabled = false); busy = false;
