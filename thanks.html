@@ -10,18 +10,26 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<nav><a class="brand" href="index.html"><svg width="30" height="30" viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="10" width="28" height="14" rx="2" fill="none" stroke="#FF7A1A" stroke-width="2.5"/><path d="M9 13v8M14 13v8M19 13v8M24 13v8" stroke="#FF7A1A" stroke-width="2"/><path d="M2 28c4 3 8 3 15 0s11-3 15 0" stroke="#5EC8F2" stroke-width="2.5" fill="none"/></svg>clip-ship</a></nav>
-<main class="wrap" style="max-width:760px;padding-top:40px;padding-bottom:80px">
+<nav><a class="brand" href="index.html">clip-ship</a></nav>
+<main class="wrap" style="max-width:820px;padding-top:32px;padding-bottom:80px">
   <p class="step mono" style="color:var(--orange)">YOU'RE ON THE MANIFEST</p>
-  <h1 style="font-size:clamp(32px,5vw,48px);margin:8px 0 16px">Your ship is loaded.</h1>
-  <p style="color:var(--mute);font-size:18px">Here's the repo. Clone it, set your brand preset, and point it at your channel.</p>
-  <p><a class="btn" href="https://github.com/nbc-nbai/clip-ship">Open the repo on GitHub</a></p>
-  <div class="card mono" style="font-size:13px;margin-top:28px;overflow-x:auto;white-space:pre">git clone https://github.com/nbc-nbai/clip-ship
+  <h1 style="font-size:clamp(32px,5vw,48px);margin:8px 0 12px">Your ship is loaded.</h1>
+  <p style="color:var(--mute);font-size:18px;margin:0 0 28px">Everything is unlocked in this browser. Here's what you get.</p>
+
+  <div class="grid3">
+    <div class="card"><div class="step mono">01 · APP</div><h3 style="margin:6px 0">Clip from links</h3><p style="color:var(--mute)">YouTube + Instagram links, no watermark, no daily cap.</p><a class="btn" href="app.html">Open the app</a></div>
+    <div class="card"><div class="step mono">02 · SKILL</div><h3 style="margin:6px 0">Claude skill + agent</h3><p style="color:var(--mute)">Let Claude run harvest, clip and ship for you.</p><a class="btn" href="downloads/clip-ship.skill" download>Download skill</a><p style="margin:10px 0 0;font-size:14px"><a href="downloads/AGENT.md" download>AGENT.md</a> (weekly run)</p></div>
+    <div class="card"><div class="step mono" style="color:var(--orange)">03 · REPO</div><h3 style="margin:6px 0">Fork it</h3><p style="color:var(--mute)">Self-host, unlimited, whole-channel pipeline.</p><a class="btn ghost" href="https://github.com/nbc-nbai/clip-ship/fork">Fork on GitHub</a></div>
+  </div>
+
+  <h2 style="font-size:24px;margin:40px 0 12px">Run it locally</h2>
+  <div class="card mono" style="font-size:13px;overflow-x:auto;white-space:pre">git clone https://github.com/nbc-nbai/clip-ship
 cd clip-ship
-./harvest.sh            # 01 · pull the archive
-python3 tools/batch.py  # 02 · cut the clips
-python3 tools/package.py # 03 · build the schedule</div>
-  <p style="color:var(--dim);margin-top:28px">Want us to run it for you? <a href="https://the-no-brainer.com">Talk to No Brainer AI</a>.</p>
+# edit brand.json (name, site, colors, channel)
+./harvest.sh               # 01 · pull the archive
+python3 tools/batch.py 60  # 02 · cut the clips
+python3 tools/package.py   # 03 · build the 30-day schedule</div>
+  <p style="color:var(--dim);margin-top:28px">Want it done for you? <a href="https://the-no-brainer.com">Talk to No Brainer AI</a>.</p>
 </main>
 </body>
 </html>

@@ -5,6 +5,7 @@ Env vars:
   ALLOWED_ORIGINS  comma list of your clip-ship sites (e.g. https://your-site.netlify.app).
                    Browsers from these sites are trusted without a token.
   MAX_MINUTES      longest video allowed (default 20).
+  PER_IP_DAILY     link imports per visitor IP per day (default 10; 0 = no limit).
   YTDLP_COOKIES    optional. Netscape cookies.txt contents, helps when YouTube asks "confirm you're not a bot".
 """
 import os, tempfile, shutil, glob, re, subprocess, json
@@ -15,6 +16,13 @@ from starlette.background import BackgroundTask
 
 TOKEN = os.environ.get("CLIPSHIP_TOKEN", "")
 MAX_MIN = float(os.environ.get("MAX_MINUTES", "20"))
+PER_IP = int(os.environ.get("PER_IP_DAILY", "10")); _uses = {}
+def limit(req: Request):
+    if not PER_IP: return
+    import datetime as _d
+    ip = (req.headers.get("x-forwarded-for", "") or (req.client.host if req.client else "")).split(",")[0].strip()
+    k = (ip, _d.date.today().isoformat()); _uses[k] = _uses.get(k, 0) + 1
+    if _uses[k] > PER_IP: raise HTTPException(429, f"Daily import limit reached ({PER_IP}). Try tomorrow, upload the file instead, or self-host clip-ship.")
 ORIGINS = [o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "*").split(",") if o.strip()]
 COOKIES = None
 if os.environ.get("YTDLP_COOKIES"):
@@ -51,6 +59,7 @@ def info(url: str, req: Request, token: str | None = None):
 def fetch(url: str, req: Request, token: str | None = None):
     check(req, token)
     if not re.match(r"^https?://", url): raise HTTPException(400, "Not a link")
+    limit(req)
     d = tempfile.mkdtemp()
     cmd = ytdlp_base() + [
         "--match-filter", f"duration <=? {int(MAX_MIN*60)}",

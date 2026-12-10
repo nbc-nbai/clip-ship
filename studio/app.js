@@ -250,6 +250,7 @@ function composeFrame(c, video, t, D, p, brand, opts, hook) {
   drawHook(c, hook, t, brand.color, brand.hookTheme);
   if (opts.bar) { c.fillStyle = brand.color; c.fillRect(0, H - 15, W * t / D, 15); }
   if (opts.end) drawEnd(c, t, D, brand);
+  if (!unlocked()) { c.save(); c.globalAlpha = 0.55; c.fillStyle = '#fff'; c.font = '700 30px Montserrat'; c.textAlign = 'right'; c.fillText('made with clip-ship', W - 40, H - 48); c.restore(); }
 }
 function readOpts(item) {
   return { captions: $('optCaptions').checked && item.captions, emoji: $('optEmoji').checked, zoom: $('optZoom').checked, bar: $('optBar').checked, end: $('optEnd').checked };
@@ -359,14 +360,16 @@ function addFiles(files) {
 }
 let busy = false;
 async function run(item) {
-  if (busy) return; busy = true;
+  if (busy) return;
+  if (!unlocked() && usedToday() >= GATE.free) { item.el.querySelector('.status').textContent = 'Free limit reached for today. Add your email above to keep going.'; updateGate('Free limit reached for today. Add your email to unlock.'); $('gate').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  busy = true;
   const st = item.el.querySelector('.status'), bar = item.el.querySelector('.bar i'), out = item.el.querySelector('.out');
   item.el.querySelectorAll('button').forEach(b => b.disabled = true); setChip(item, 'Rendering', 'run'); bar.parentElement.classList.remove('det'); bar.style.width = '0';
   try {
     const { blob, ext } = await render(item, (s) => st.textContent = s, (f) => { bar.parentElement.classList.add('det'); bar.style.width = `${Math.round(f * 100)}%`; st.textContent = `Rendering… ${Math.round(f * 100)}%`; });
     const url = URL.createObjectURL(blob), name = item.file.name.replace(/\.[^.]+$/, '') + `_clipship.${ext}`; item.outUrl = url;
     out.innerHTML = `<a class="dl" href="${url}" download="${name}">${ICON.dl} Download</a>`;
-    st.textContent = `Done · ${(blob.size / 1e6).toFixed(1)} MB ${ext.toUpperCase()} · click the thumbnail to watch`; bar.style.width = '100%'; setChip(item, 'Rendered', 'ok');
+    st.textContent = `Done · ${(blob.size / 1e6).toFixed(1)} MB ${ext.toUpperCase()} · click the thumbnail to watch`; bar.style.width = '100%'; setChip(item, 'Rendered', 'ok'); if (!unlocked()) { bumpUse(); updateGate(); }
   } catch (e) { console.error(e); st.textContent = 'Error: ' + e.message; setChip(item, 'Error', 'err'); }
   item.el.querySelectorAll('button').forEach(b => b.disabled = false); busy = false;
 }
@@ -395,6 +398,27 @@ for (const [cards, sel] of [['capCards', 'capTheme'], ['hookCards', 'hookTheme']
 syncCards();
 $('preset').addEventListener('change', () => setTimeout(syncCards));
 
+
+// ---------- free tier (soft limits in the browser; link imports are also limited on the server) ----------
+const GATE = { free: 3, key: 'clipship.unlocked' };
+const today = () => new Date().toISOString().slice(0, 10);
+const unlocked = () => !!load(GATE.key, '');
+const usedToday = () => { const u = load('clipship.usage', {}); return u.d === today() ? u.n : 0; };
+const bumpUse = () => save('clipship.usage', { d: today(), n: usedToday() + 1 });
+function updateGate(msg) {
+  const g = $('gate'); if (!g) return;
+  if (unlocked()) { g.querySelector('.gmsg').textContent = 'Unlocked: link import on, no watermark.'; g.querySelector('form').style.display = 'none'; g.classList.add('ok'); return; }
+  const left = Math.max(0, GATE.free - usedToday());
+  g.querySelector('.gmsg').textContent = msg || `Free: ${left} of ${GATE.free} exports left today · small watermark · YouTube/Instagram links locked. Add your email to unlock + get the repo skill.`;
+}
+$('gateForm').onsubmit = async (e) => {
+  e.preventDefault(); const email = $('gateEmail').value.trim(); if (!/^\S+@\S+\.\S+$/.test(email)) return;
+  try { await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ 'form-name': 'clip-ship-leads', email, source: 'studio' }).toString() }); } catch {}
+  save(GATE.key, email); updateGate();
+  const pending = new URLSearchParams(location.search).get('link'); if (pending && !$('linkIn').value) $('linkIn').value = pending;
+};
+updateGate();
+
 // ---------- import from link (needs the clip-ship importer server; see server/README.md) ----------
 const CFG_URL = (window.CLIPSHIP_CONFIG?.importerUrl || '').replace(/\/+$/, '');
 const imp = load('clipship.importer', { url: '', token: '' });
@@ -404,6 +428,7 @@ $('linkCfg').onclick = () => { const s = $('linkSettings'); s.style.display = s.
 $('impSave').onclick = () => { imp.url = $('impUrl').value.trim().replace(/\/+$/, ''); imp.token = $('impTok').value.trim(); save('clipship.importer', imp); $('linkStatus').textContent = 'Importer saved.'; $('linkSettings').style.display = 'none'; };
 async function importLink() {
   const link = $('linkIn').value.trim(); if (!link) return;
+  if (!unlocked()) { updateGate('YouTube and Instagram links unlock with your email (free). Uploads work without it.'); $('gate').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   if (!imp.url) { $('linkSettings').style.display = 'grid'; $('linkStatus').textContent = 'Importer not set up yet: add the server URL in config.js (or ⚙).'; return; }
   $('linkGo').disabled = true; $('linkGo').classList.add('spin'); document.querySelector('.uploader').classList.add('importing');
   const t0 = Date.now(), tick = () => { $('linkStatus').textContent = `Fetching video… ${Math.round((Date.now() - t0) / 1000)}s (can take a minute)`; }; tick(); const timer = setInterval(tick, 1000);
@@ -419,3 +444,8 @@ async function importLink() {
 }
 $('linkGo').onclick = importLink;
 $('linkIn').onkeydown = (e) => { if (e.key === 'Enter') importLink(); };
+
+// ---------- arrive from the start page: ?link=… or #upload ----------
+{ const q = new URLSearchParams(location.search).get('link');
+  if (q) { $('linkIn').value = q; if (unlocked()) importLink(); else updateGate('Add your email to import this link (free). Or drop a video file below.'); }
+  if (location.hash === '#upload') $('drop').scrollIntoView({ block: 'center' }); }

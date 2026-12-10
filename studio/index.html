@@ -185,7 +185,7 @@ a.dl.ghost{background:var(--card2);color:var(--text);border:1px solid var(--line
     <div class="uploader">
       <div class="linkbar">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
-        <input type="text" id="linkIn" placeholder="Paste a YouTube or video link (your own videos)">
+        <input type="text" id="linkIn" placeholder="Paste a YouTube or Instagram link (your own videos)">
         <button class="btn icon dark" id="linkCfg" title="Importer settings">⚙</button>
         <button class="btn gold" id="linkGo">Import</button>
       </div>
@@ -194,6 +194,10 @@ a.dl.ghost{background:var(--card2);color:var(--text);border:1px solid var(--line
         <div style="display:flex;gap:8px"><input type="text" id="impTok" placeholder="Token (optional)"><button class="btn dark" id="impSave">Save</button></div>
       </div>
       <div id="linkStatus"></div>
+      <div id="gate" style="margin-top:12px;padding:12px 14px;border:1px solid var(--line2);border-radius:12px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted)">
+        <span class="gmsg" style="flex:1 1 260px"></span>
+        <form id="gateForm" style="display:flex;gap:8px;flex:1 1 300px"><label for="gateEmail" style="position:absolute;left:-9999px">Email</label><input type="email" id="gateEmail" placeholder="you@company.com" required style="flex:1"><button class="btn gold" type="submit">Unlock</button></form>
+      </div>
       <div class="drop" id="drop">
         <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div>
         <div><b>Drop videos here</b> or click to upload<br><span style="font-size:13px">MP4 or MOV · any size · exports 1080×1920</span></div>
