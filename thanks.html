@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>You're on the manifest · clip-ship</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><a class="brand" href="index.html"><svg width="30" height="30" viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="10" width="28" height="14" rx="2" fill="none" stroke="#FF7A1A" stroke-width="2.5"/><path d="M9 13v8M14 13v8M19 13v8M24 13v8" stroke="#FF7A1A" stroke-width="2"/><path d="M2 28c4 3 8 3 15 0s11-3 15 0" stroke="#5EC8F2" stroke-width="2.5" fill="none"/></svg>clip-ship</a></nav>
+<main class="wrap" style="max-width:760px;padding-top:40px;padding-bottom:80px">
+  <p class="step mono" style="color:var(--orange)">YOU'RE ON THE MANIFEST</p>
+  <h1 style="font-size:clamp(32px,5vw,48px);margin:8px 0 16px">Your ship is loaded.</h1>
+  <p style="color:var(--mute);font-size:18px">Here's the repo. Clone it, set your brand preset, and point it at your channel.</p>
+  <p><a class="btn" href="https://github.com/nbc-nbai/clip-ship">Open the repo on GitHub</a></p>
+  <div class="card mono" style="font-size:13px;margin-top:28px;overflow-x:auto;white-space:pre">git clone https://github.com/nbc-nbai/clip-ship
+cd clip-ship
+./harvest.sh            # 01 · pull the archive
+python3 tools/batch.py  # 02 · cut the clips
+python3 tools/package.py # 03 · build the schedule</div>
+  <p style="color:var(--dim);margin-top:28px">Want us to run it for you? <a href="https://the-no-brainer.com">Talk to No Brainer AI</a>.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,46 @@
+:root{--bg:#0B1B2B;--panel:#12283D;--line:#1E3A55;--ink:#EAF1F7;--mute:#B7C8D8;--dim:#9DB4C8;--orange:#FF7A1A;--sky:#5EC8F2;--sea:#1A4A73;--deep:#12375A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.5}
+a{color:var(--orange)}a:hover{color:#FFA05C}
+h1,h2,h3,.brand{font-family:'Space Grotesk',sans-serif;letter-spacing:-.5px}
+.mono{font-family:'Space Mono',monospace}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;max-width:1200px;margin:0 auto;flex-wrap:wrap;gap:12px}
+nav .links{display:flex;gap:20px;flex-wrap:wrap}
+nav .links a{color:var(--mute);text-decoration:none;font-weight:500}
+nav .links a:hover{color:var(--ink)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:22px;color:var(--ink);text-decoration:none}
+.tag{font-size:11px;color:var(--dim);border:1px solid #2A4560;padding:3px 8px;border-radius:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;font:600 16px Inter,sans-serif;background:var(--orange);color:#1A0E04;border:0;border-radius:10px;cursor:pointer;text-decoration:none}
+.btn:hover{background:#FF8F3D;color:#1A0E04}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid #2A4560}
+input,select{min-height:48px;padding:0 14px;font:16px Inter,sans-serif;background:var(--panel);border:1px solid #2A4560;border-radius:10px;color:var(--ink);width:100%}
+label{display:block;font-size:13px;color:var(--dim);margin-bottom:6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.step{font-size:11px;color:var(--sky)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+section{padding:72px 0}
+.sr{position:absolute;left:-9999px}
+footer{border-top:1px solid var(--line);padding:32px 0;color:var(--dim);font-size:14px}
+/* ship scene */
+.scene{position:relative;height:460px;overflow:hidden;border-radius:16px;background:var(--bg)}
+.sun{position:absolute;top:40px;right:12%;width:80px;height:80px;border-radius:50%;background:#FFB45C;opacity:.9}
+.cloud{position:absolute;height:20px;border-radius:10px;background:#16324C}
+.ship{position:absolute;left:50%;top:120px;width:480px;margin-left:-240px;height:300px;animation:sail 9s ease-in-out infinite}
+.ship .bob{position:absolute;inset:0;transform-origin:50% 90%;animation:bob 3.2s ease-in-out infinite}
+.ship div{position:absolute}
+.box{border:2px solid;box-sizing:border-box}
+.content-box{left:195px;top:52px;width:200px;height:74px;background:repeating-linear-gradient(90deg,#FF7A1A 0 10px,#E5650A 10px 15px);border:3px solid #B84D04;display:flex;align-items:center;justify-content:center;animation:lift 2s ease-in-out infinite}
+.content-box span{background:var(--bg);color:#FFF4EA;font:700 20px 'Space Mono',monospace;letter-spacing:4px;padding:5px 12px;border-radius:2px}
+.smoke{left:84px;top:10px;width:32px;height:32px;border-radius:50%;background:#3B5873;animation:smoke 2.6s ease-out infinite}
+.wave{position:absolute;left:0;right:0;height:40px;background:radial-gradient(circle at 40px -10px,transparent 34px,var(--sea) 35px) 0 0/80px 40px repeat-x;animation:wave 4s linear infinite}
+.wave.b{background-image:radial-gradient(circle at 40px -10px,transparent 34px,var(--deep) 35px);animation-duration:6s;animation-direction:reverse}
+@keyframes sail{0%,100%{transform:translateX(-30px)}50%{transform:translateX(30px)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+@keyframes wave{to{background-position-x:-160px}}
+@keyframes smoke{0%{opacity:.7;transform:scale(.6)}100%{opacity:0;transform:translate(-60px,-70px) scale(1.6)}}
+@keyframes lift{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.sailaway .ship{animation:away 2.4s ease-in forwards}
+@keyframes away{to{transform:translateX(900px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@media (max-width:560px){.ship{transform:scale(.7)!important;animation:none}}

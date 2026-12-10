@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>clip-ship: turn a video archive into a month of posts</title>
+<meta name="description" content="Open-source pipeline that harvests a YouTube channel, cuts captioned 9:16 clips, and builds a 30-day posting schedule.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav>
+  <a class="brand" href="index.html"><svg width="30" height="30" viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="10" width="28" height="14" rx="2" fill="none" stroke="#FF7A1A" stroke-width="2.5"/><path d="M9 13v8M14 13v8M19 13v8M24 13v8" stroke="#FF7A1A" stroke-width="2"/><path d="M2 28c4 3 8 3 15 0s11-3 15 0" stroke="#5EC8F2" stroke-width="2.5" fill="none"/></svg>clip-ship <span class="tag mono">OPEN SOURCE</span></a>
+  <div class="links"><a href="#how">How it works</a><a href="app.html">Try the app</a><a href="#get">Get the repo</a></div>
+</nav>
+
+<header class="wrap" style="display:flex;flex-wrap:wrap;gap:40px;align-items:center;padding-top:32px">
+  <div style="flex:1 1 420px;min-width:0">
+    <h1 style="font-size:clamp(38px,5vw,56px);line-height:1.05;margin:0 0 20px">Your video archive, <span style="color:var(--orange)">shipped</span> as a month of posts.</h1>
+    <p style="font-size:18px;color:var(--mute);max-width:520px;margin:0 0 28px">Point it at a channel. clip-ship harvests every video, cuts the best moments into captioned 9:16 clips, and loads a 30-day posting schedule for Reels, Facebook and LinkedIn.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn" href="#get">Get the repo</a><a class="btn ghost" href="app.html">Try the app</a></div>
+    <p class="mono" style="font-size:12px;color:var(--dim);margin-top:24px">First run: 57 videos in · 59 clips cut · 64 posts scheduled</p>
+  </div>
+  <div style="flex:1 1 480px;min-width:0"><div class="scene" aria-hidden="true">
+  <div class="sun"></div>
+  <div class="cloud" style="top:80px;left:8%;width:150px"></div>
+  <div class="cloud" style="top:130px;right:6%;width:110px"></div>
+  <div class="ship"><div class="bob">
+    <div class="smoke"></div>
+    <div style="left:88px;top:48px;width:24px;height:60px;background:#EAF1F7;border-top:10px solid #FF7A1A"></div>
+    <div style="left:54px;top:100px;width:92px;height:86px;background:#EAF1F7;border-radius:4px 4px 0 0"></div>
+    <div style="left:68px;top:114px;width:64px;height:18px;background:#5EC8F2;border-radius:2px"></div>
+    <div class="box" style="left:160px;top:128px;width:136px;height:58px;background:repeating-linear-gradient(90deg,#2F7FB8 0 8px,#276C9E 8px 12px);border-color:#1D547C"></div>
+    <div class="box" style="left:300px;top:128px;width:136px;height:58px;background:repeating-linear-gradient(90deg,#4E9C6E 0 8px,#42855D 8px 12px);border-color:#336B4A"></div>
+    <div class="content-box"><span>CONTENT</span></div>
+    <div style="left:10px;top:184px;width:460px;height:74px;background:#E8EEF3;clip-path:polygon(0 0,100% 0,92% 100%,6% 100%)"></div>
+    <div style="left:10px;top:220px;width:460px;height:38px;background:#C83B2B;clip-path:polygon(0 0,100% 0,92% 100%,6% 100%)"></div>
+    <div class="mono" style="left:64px;top:194px;font-weight:700;font-size:13px;letter-spacing:3px;color:#0B1B2B">CLIP-SHIP · 30 DAYS</div>
+  </div></div>
+  <div class="wave" style="top:360px"></div>
+  <div style="position:absolute;left:0;right:0;top:398px;bottom:0;background:var(--sea)"></div>
+  <div class="wave b" style="top:410px"></div>
+  <div style="position:absolute;left:0;right:0;top:448px;bottom:0;background:var(--deep)"></div>
+</div>
+</div>
+</header>
+
+<section id="how"><div class="wrap">
+  <h2 style="font-size:36px;margin:0 0 28px">Three steps. One command each.</h2>
+  <div class="grid3">
+    <div class="card"><div class="step mono">01 · HARVEST</div><h3>Pull the archive</h3><p style="color:var(--mute)">Downloads videos and Shorts with titles, descriptions, thumbnails and auto-transcripts. Re-runs only fetch what's new.</p></div>
+    <div class="card"><div class="step mono">02 · CLIP</div><h3>Find the moments</h3><p style="color:var(--mute)">Scores transcript lines for the good parts (tours, reveals, before/after), then renders 9:16 clips with word-by-word captions, a hook card and an end card.</p></div>
+    <div class="card"><div class="step mono" style="color:var(--orange)">03 · SHIP</div><h3>Load the schedule</h3><p style="color:var(--mute)">Builds a manifest of every post: date, time, platform, caption, hashtags and cover. A person or a posting agent works straight from it.</p></div>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <h2 style="font-size:36px;margin:0 0 28px">What's in the hold</h2>
+  <div class="grid3">
+    <div class="card"><h3 style="margin-top:0">Brand presets</h3><p style="color:var(--mute);margin:0">Your colors, caption style, end card, phone and site. Swap presets per brand.</p></div>
+    <div class="card"><h3 style="margin-top:0">Stale-number check</h3><p style="color:var(--mute);margin:0">Clips that mention prices or costs get flagged for a human before they post.</p></div>
+    <div class="card"><h3 style="margin-top:0">Runs in the browser</h3><p style="color:var(--mute);margin:0">The clip editor renders on your machine. No uploads, no API keys, no monthly fee.</p></div>
+    <div class="card"><h3 style="margin-top:0">Agent-ready</h3><p style="color:var(--mute);margin:0">Built so an agent like Claude or Codex can run the whole pipeline for you.</p></div>
+  </div>
+</div></section>
+
+<section id="get" style="padding-top:0"><div class="wrap">
+  <div class="card" style="display:flex;flex-wrap:wrap;gap:32px;align-items:center;padding:36px">
+    <div style="flex:1 1 360px"><h2 style="font-size:32px;margin:0 0 10px">Get clip-ship free</h2><p style="color:var(--mute);margin:0">Repo, agent and skill. Drop your email and we'll send the link.</p></div>
+    <form name="clip-ship-leads" method="POST" action="thanks.html" data-netlify="true" netlify-honeypot="bot-field" style="flex:1 1 380px;display:flex;gap:10px;flex-wrap:wrap">
+      <input type="hidden" name="form-name" value="clip-ship-leads">
+      <p class="sr"><label>Leave blank <input name="bot-field"></label></p>
+      <div style="flex:1 1 220px"><label for="email" class="sr">Email</label><input id="email" type="email" name="email" placeholder="you@company.com" required></div>
+      <button class="btn" type="submit">Send me the repo</button>
+    </form>
+  </div>
+</div></section>
+
+<footer><div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px"><span>clip-ship · built by <a href="https://the-no-brainer.com">No Brainer AI</a></span><a href="https://github.com/nbc-nbai/clip-ship">GitHub</a></div></footer>
+</body>
+</html>
