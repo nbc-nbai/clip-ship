@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>clip-ship Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b0c;--bg2:#121214;--card:#17171a;--card2:#1d1d21;--line:#26262b;--line2:#34343a;--text:#f5f5f4;--muted:#9a9aa2;--dim:#6b6b73;--accent:#F5B700;--ok:#3ecf8e;--err:#ff6b5b;--r:16px}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Montserrat,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+/* top bar */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;height:64px;padding:0 22px;background:rgba(11,11,12,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font:900 20px Montserrat;letter-spacing:.5px}
+.logo .mark{width:34px;height:34px;border-radius:10px;background:var(--accent);display:grid;place-items:center;color:#111;font:900 18px Anton}
+.logo span{color:var(--accent)}
+.logo small{display:block;font:600 10px Montserrat;letter-spacing:2px;color:var(--muted);margin-top:-2px}
+.top .spacer{flex:1}
+.brandpick{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 14px}
+.brandpick .dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.brandpick select{background:transparent;border:0;outline:0;font-weight:700;padding:4px 2px;cursor:pointer}
+.brandpick select option{background:#111}
+/* layout */
+.wrap{display:grid;grid-template-columns:1fr 380px;min-height:calc(100vh - 64px)}
+.stage{padding:28px 32px 60px;overflow:auto}
+.side{border-left:1px solid var(--line);background:var(--bg2);position:sticky;top:64px;height:calc(100vh - 64px);display:flex;flex-direction:column}
+/* hero / upload */
+.hero{max-width:880px;margin:0 auto}
+.hero h1{font:900 34px Montserrat;margin:6px 0 4px;letter-spacing:-.3px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p{color:var(--muted);margin:0 0 20px}
+.uploader{background:linear-gradient(180deg,#19191c,#141416);border:1px solid var(--line);border-radius:22px;padding:22px}
+.linkbar{display:flex;gap:10px;align-items:center;background:#0e0e10;border:1px solid var(--line2);border-radius:14px;padding:6px 6px 6px 16px}
+.linkbar svg{flex:none;opacity:.7}
+.linkbar input{flex:1;background:transparent;border:0;outline:0;padding:10px 0;font-size:15px}
+.drop{margin-top:14px;border:1.5px dashed var(--line2);border-radius:16px;padding:30px;display:flex;align-items:center;justify-content:center;gap:14px;color:var(--muted);cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--accent);color:var(--text);background:rgba(245,183,0,.04)}
+.drop .ic{width:44px;height:44px;border-radius:12px;background:var(--card2);display:grid;place-items:center}
+.drop b{color:var(--text)}
+#linkSettings{margin-top:10px;gap:8px}
+#linkStatus{font-size:13px;color:var(--muted)}
+#linkStatus:not(:empty){margin-top:8px}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:11px 18px;font-weight:800;font-size:14px;cursor:pointer;transition:.15s;white-space:nowrap}
+.btn.gold{background:var(--accent);color:#111}
+.btn.gold:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.btn.dark{background:var(--card2);color:var(--text);border:1px solid var(--line2)}
+.btn.dark:hover{border-color:var(--dim)}
+.btn.icon{padding:10px;border-radius:10px}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+/* queue */
+.qhead{max-width:880px;margin:30px auto 14px;display:flex;align-items:center;gap:12px}
+.qhead h2{font:800 18px Montserrat;margin:0}
+.qhead .count{color:var(--muted);font-weight:600}
+.qhead .spacer{flex:1}
+.queue{max-width:880px;margin:0 auto;display:grid;gap:14px}
+.empty{max-width:880px;margin:10px auto;color:var(--dim);text-align:center;font-size:14px}
+.item{display:grid;grid-template-columns:170px 1fr;gap:18px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;transition:.15s}
+.item:hover{border-color:var(--line2)}
+.thumbwrap{position:relative;width:170px;aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:#000;cursor:pointer}
+.thumbwrap video,.thumbwrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.thumbwrap .play{position:absolute;inset:auto 8px 8px auto;background:rgba(0,0,0,.6);border-radius:8px;padding:4px 8px;font-size:11px;font-weight:700}
+.meta{display:flex;flex-direction:column;gap:10px;min-width:0}
+.titlerow{display:flex;align-items:center;gap:10px}
+.name{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.chip{font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:var(--card2);color:var(--muted);border:1px solid var(--line2)}
+.chip.ok{color:var(--ok);border-color:rgba(62,207,142,.35)}
+.chip.run{color:var(--accent);border-color:rgba(245,183,0,.4)}
+.chip.err{color:var(--err);border-color:rgba(255,107,91,.4)}
+.lbl{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+.hook{width:100%;background:#0e0e10;border:1px solid var(--line2);border-radius:12px;padding:12px 14px;font:800 16px Montserrat;text-transform:uppercase;resize:none;min-height:54px;outline:0}
+.hook:focus{border-color:var(--accent)}
+.toggle{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text);user-select:none}
+.toggle input{display:none}
+.toggle .sw{width:38px;height:22px;border-radius:999px;background:var(--line2);position:relative;transition:.15s;flex:none}
+.toggle .sw:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+.toggle input:checked+.sw{background:var(--accent)}
+.toggle input:checked+.sw:after{left:19px;background:#111}
+.toggle small{color:var(--dim)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto}
+.seg{display:inline-flex;background:#0e0e10;border:1px solid var(--line2);border-radius:12px;padding:3px}
+.seg button{border:0;background:transparent;padding:7px 12px;border-radius:9px;font-weight:700;font-size:13px;color:var(--muted);cursor:pointer}
+.seg button:hover{color:var(--text);background:var(--card2)}
+.bar{height:6px;background:#0e0e10;border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+/* busy animations */
+.chip.run{position:relative;padding-left:22px}
+.chip.run::before{content:"";position:absolute;left:8px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--accent);animation:lcpulse 1s ease-in-out infinite}
+.item.busy{border-color:rgba(245,183,0,.45);box-shadow:0 0 0 1px rgba(245,183,0,.15),0 0 24px rgba(245,183,0,.08);animation:lcglow 2s ease-in-out infinite}
+.item.busy .thumbwrap::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.45) radial-gradient(circle at 50% 50%,transparent 0 22px,transparent 23px);z-index:2}
+.item.busy .thumbwrap::before{content:"";position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:var(--accent);animation:lcspin .8s linear infinite;z-index:3}
+.item.busy .bar:not(.det) i{width:35%!important;animation:lcslide 1.2s ease-in-out infinite}
+.item.busy .bar.det i{background-image:linear-gradient(90deg,var(--accent),#ffd85a,var(--accent));background-size:200% 100%;animation:lcshine 1.2s linear infinite}
+#linkGo.spin{position:relative;color:transparent!important}
+#linkGo.spin::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:2.5px solid rgba(0,0,0,.25);border-top-color:#111;animation:lcspin .7s linear infinite}
+#linkGo.spin{opacity:1!important}
+.uploader{position:relative;overflow:hidden}
+.uploader.importing::before{content:"";position:absolute;left:0;top:0;height:3px;width:35%;background:linear-gradient(90deg,transparent,var(--accent),transparent);animation:lcslide 1.2s ease-in-out infinite}
+.uploader.importing .linkbar{border-color:rgba(245,183,0,.55);animation:lcglow 2s ease-in-out infinite}
+.uploader.importing #linkStatus{color:var(--accent)}
+@keyframes lcspin{to{transform:rotate(360deg)}}
+@keyframes lcpulse{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes lcglow{50%{box-shadow:0 0 0 1px rgba(245,183,0,.3),0 0 34px rgba(245,183,0,.16)}}
+@keyframes lcslide{0%{transform:translateX(-100%)}100%{transform:translateX(290%)}}
+@keyframes lcshine{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.item.busy,.item.busy *,.chip.run::before{animation:none!important}}
+.status{font-size:13px;color:var(--muted)}
+.out{display:flex;gap:8px}
+a.dl{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:#111;font-weight:800;font-size:14px;text-decoration:none;padding:10px 16px;border-radius:12px}
+a.dl.ghost{background:var(--card2);color:var(--text);border:1px solid var(--line2)}
+.rm{margin-left:auto}
+/* side panel */
+.tabs{display:flex;gap:4px;padding:12px 14px 0;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;border:0;background:transparent;padding:12px 6px;font-weight:800;font-size:13px;color:var(--muted);border-bottom:2px solid transparent;cursor:pointer}
+.tabs button.on{color:var(--text);border-color:var(--accent)}
+.pane{display:none;padding:18px;overflow:auto;flex:1}
+.pane.on{display:block}
+.group{margin-bottom:22px}
+.group h3{font:800 12px Montserrat;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:600}
+.field input[type=text],.field input[type=tel],.field textarea,.field select,#linkSettings input{width:100%;background:#0e0e10;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;outline:0}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent)}
+.field textarea{min-height:70px;resize:vertical;font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.swatch{display:flex;align-items:center;gap:10px;background:#0e0e10;border:1px solid var(--line2);border-radius:10px;padding:6px 10px}
+.swatch input[type=color]{width:28px;height:28px;border:0;padding:0;background:none;border-radius:6px;cursor:pointer}
+.swatch span{font-size:13px;font-weight:600}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tcard{background:#0e0e10;border:1.5px solid var(--line2);border-radius:12px;padding:12px 8px 8px;text-align:center;cursor:pointer;transition:.12s}
+.tcard:hover{border-color:var(--dim)}
+.tcard.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(245,183,0,.12)}
+.tcard .s{height:34px;display:flex;align-items:center;justify-content:center;gap:5px;font:22px Anton;letter-spacing:.3px}
+.tcard .n{font-size:11px;font-weight:700;color:var(--muted);margin-top:6px}
+.hidden{display:none!important}
+.toggles{display:grid;gap:12px}
+.photos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+.filebtn{display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px dashed var(--line2);border-radius:12px;padding:14px;color:var(--muted);cursor:pointer;font-weight:700;font-size:13px}
+.filebtn:hover{border-color:var(--accent);color:var(--text)}
+.note{font-size:12px;color:var(--dim);line-height:1.5}
+.sidefoot{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px}
+/* modal */
+#preview{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:20;padding:30px}
+#preview video,#preview img{max-height:88vh;max-width:90vw;border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+@media (max-width:1000px){.wrap{grid-template-columns:1fr}.side{position:static;height:auto;border-left:0;border-top:1px solid var(--line)}.item{grid-template-columns:120px 1fr}.thumbwrap{width:120px}}
+@media (max-width:640px){
+ .top{padding:0 12px;gap:8px;flex-wrap:wrap;height:auto;min-height:56px}
+ .logo small{display:none}
+ .brandpick{padding:2px 4px 2px 10px}
+ .stage{padding:16px 12px 40px}
+ .hero h1{font-size:24px}
+ .uploader{padding:12px;border-radius:16px}
+ .linkbar{flex-wrap:wrap;padding:6px}
+ .linkbar input{flex:1 1 calc(100% - 40px);min-width:0;font-size:16px}
+ #linkCfg{flex:none}
+ #linkGo{flex:1}
+ .brandpick select{max-width:110px}
+ .drop{padding:18px;flex-direction:column;text-align:center}
+ .item{grid-template-columns:1fr;gap:12px}
+ .thumbwrap{width:100%;max-width:260px;margin:0 auto}
+ .two,.cards{grid-template-columns:1fr 1fr}
+ .photos{grid-template-columns:repeat(3,1fr)}
+ input,select,textarea{font-size:16px}
+ #preview video,#preview img{max-width:92vw;max-height:80vh}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo"><div class="mark">C</div><div>CLIP-SHIP<span> STUDIO</span><small>OPEN SOURCE</small></div></div>
+  <div class="spacer"></div>
+  <div class="brandpick"><span class="dot"></span><select id="preset" title="Brand preset"></select></div>
+  <button class="btn gold" id="renderAll" disabled>Render all</button>
+</header>
+
+<div class="wrap">
+<main class="stage">
+  <div class="hero">
+    <h1>Turn videos into <em>scroll-stopping</em> clips.</h1>
+    <p>Captions, hooks, B-roll and a branded end card, made in your browser.</p>
+    <div class="uploader">
+      <div class="linkbar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+        <input type="text" id="linkIn" placeholder="Paste a YouTube or video link (your own videos)">
+        <button class="btn icon dark" id="linkCfg" title="Importer settings">⚙</button>
+        <button class="btn gold" id="linkGo">Import</button>
+      </div>
+      <div id="linkSettings" style="display:none" class="two">
+        <input type="text" id="impUrl" placeholder="Importer server URL">
+        <div style="display:flex;gap:8px"><input type="text" id="impTok" placeholder="Token (optional)"><button class="btn dark" id="impSave">Save</button></div>
+      </div>
+      <div id="linkStatus"></div>
+      <div class="drop" id="drop">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div>
+        <div><b>Drop videos here</b> or click to upload<br><span style="font-size:13px">MP4 or MOV · any size · exports 1080×1920</span></div>
+        <input type="file" id="fileIn" accept="video/*" multiple hidden>
+      </div>
+    </div>
+  </div>
+
+  <div class="qhead"><h2>Your clips</h2><span class="count" id="qcount"></span><div class="spacer"></div><span class="status" id="globalStatus"></span></div>
+  <div class="empty" id="empty">No clips yet. Upload a video or paste a link to start.</div>
+  <div class="queue" id="queue"></div>
+</main>
+
+<aside class="side">
+  <div class="tabs">
+    <button class="on" data-tab="style">Style</button>
+    <button data-tab="brand">Brand</button>
+    <button data-tab="broll">B-roll</button>
+    <button data-tab="more">More</button>
+  </div>
+
+  <div class="pane on" id="tab-style">
+    <div class="group"><h3>Captions</h3>
+      <div class="cards" id="capCards">
+        <div class="tcard" data-v="bold"><div class="s"><span style="color:#fff;-webkit-text-stroke:1px #000">BIG</span><span style="color:var(--accent)">WORD</span></div><div class="n">Bold</div></div>
+        <div class="tcard" data-v="karaoke"><div class="s"><span>BIG</span><span style="background:var(--accent);color:#111;padding:0 4px;border-radius:4px">WORD</span></div><div class="n">Karaoke</div></div>
+        <div class="tcard" data-v="boxed"><div class="s"><span style="background:#000;padding:2px 8px;border-radius:8px">BIG <span style="color:var(--accent)">WORD</span></span></div><div class="n">Boxed</div></div>
+        <div class="tcard" data-v="minimal"><div class="s" style="font:800 15px Montserrat">Big <span style="color:var(--accent)">word</span></div><div class="n">Minimal</div></div>
+        <div class="tcard" data-v="neon"><div class="s"><span>BIG</span><span style="color:#fff;text-shadow:0 0 10px var(--accent),0 0 18px var(--accent)">WORD</span></div><div class="n">Neon</div></div>
+      </div>
+      <select id="capTheme" class="hidden"><option value="bold">bold</option><option value="karaoke">karaoke</option><option value="boxed">boxed</option><option value="minimal">minimal</option><option value="neon">neon</option></select>
+      <div class="two" style="margin-top:12px">
+        <label class="swatch"><input type="color" id="capColor" value="#ffffff"><span>Text</span></label>
+        <label class="swatch"><input type="color" id="hiColor" value="#F5B700"><span>Highlight</span></label>
+      </div>
+      <div class="two" style="margin-top:10px">
+        <div class="field"><label>Position</label><select id="capPos"><option value="0.70" selected>Lower</option><option value="0.52">Middle</option><option value="0.32">Upper</option></select></div>
+        <div class="field"><label>Words at a time</label><select id="capWords"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option></select></div>
+      </div>
+      <div class="two" style="align-items:end">
+        <div class="field"><label>Size</label><select id="optSize"><option value="78">Medium</option><option value="92" selected>Large</option><option value="104">X-Large</option></select></div>
+        <div style="padding-bottom:20px"><label class="toggle"><input type="checkbox" id="capUpper" checked><span class="sw"></span>ALL CAPS</label></div>
+      </div>
+    </div>
+    <div class="group"><h3>Hook (first 4 s)</h3>
+      <div class="cards" id="hookCards">
+        <div class="tcard" data-v="white"><div class="s"><span style="background:#fff;color:#111;font:800 12px Montserrat;padding:6px 8px;border-radius:6px;border-bottom:3px solid var(--accent)">HOOK LINE</span></div><div class="n">White card</div></div>
+        <div class="tcard" data-v="dark"><div class="s"><span style="background:#000;color:#fff;font:800 12px Montserrat;padding:6px 8px;border-radius:6px;border-bottom:3px solid var(--accent)">HOOK LINE</span></div><div class="n">Dark card</div></div>
+        <div class="tcard" data-v="accent"><div class="s"><span style="background:var(--accent);color:#111;font:800 12px Montserrat;padding:6px 8px;border-radius:6px">HOOK LINE</span></div><div class="n">Brand card</div></div>
+        <div class="tcard" data-v="plain"><div class="s"><span style="-webkit-text-stroke:1px #000">HOOK</span><span style="color:var(--accent)">LINE</span></div><div class="n">Big text</div></div>
+      </div>
+      <select id="hookTheme" class="hidden"><option value="white">white</option><option value="dark">dark</option><option value="accent">accent</option><option value="plain">plain</option></select>
+    </div>
+    <div class="group"><h3>End card</h3>
+      <div class="cards" id="endCards" style="grid-template-columns:repeat(3,1fr)">
+        <div class="tcard" data-v="dark"><div class="s" style="background:#111;border-radius:6px;font:900 11px Montserrat">BRAND</div><div class="n">Dark</div></div>
+        <div class="tcard" data-v="light"><div class="s" style="background:#f6f6f4;color:#111;border-radius:6px;font:900 11px Montserrat">BRAND</div><div class="n">Light</div></div>
+        <div class="tcard" data-v="accent"><div class="s" style="background:var(--accent);color:#111;border-radius:6px;font:900 11px Montserrat">BRAND</div><div class="n">Brand</div></div>
+      </div>
+      <select id="endTheme" class="hidden"><option value="dark">dark</option><option value="light">light</option><option value="accent">accent</option></select>
+    </div>
+    <div class="group"><h3>Extras</h3>
+      <div class="toggles">
+        <label class="toggle"><input type="checkbox" id="optCaptions" checked><span class="sw"></span>Word-by-word captions</label>
+        <label class="toggle"><input type="checkbox" id="optEmoji" checked><span class="sw"></span>Emojis on keywords</label>
+        <label class="toggle"><input type="checkbox" id="optZoom" checked><span class="sw"></span>Punch-in zooms</label>
+        <label class="toggle"><input type="checkbox" id="optBar" checked><span class="sw"></span>Progress bar</label>
+        <label class="toggle"><input type="checkbox" id="optEnd" checked><span class="sw"></span>End card (last 3 s)</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="pane" id="tab-brand">
+    <div class="group"><h3>Brand details</h3>
+      <div class="field"><label>Brand name</label><input type="text" id="bName"></div>
+      <div class="field"><label>Tagline</label><input type="text" id="bTag"></div>
+      <div class="two">
+        <div class="field"><label>Phone</label><input type="tel" id="bPhone"></div>
+        <div class="field"><label>Button text</label><input type="text" id="bCta"></div>
+      </div>
+      <div class="field"><label>Website</label><input type="text" id="bSite"></div>
+      <label class="swatch"><input type="color" id="bColor"><span>Brand color</span></label>
+    </div>
+    <div class="group"><h3>Fix words</h3>
+      <div class="field"><textarea id="bFix" placeholder="Misheard=Correct&#10;one per line"></textarea></div>
+      <div class="note">Brand words the speech engine gets wrong. One per line: <b>heard=correct</b>.</div>
+    </div>
+  </div>
+
+  <div class="pane" id="tab-broll">
+    <div class="group"><h3>Your B-roll photos</h3>
+      <label class="filebtn"><input type="file" id="brollIn" accept="image/*" multiple hidden>＋ Add photos</label>
+      <div class="photos" id="brollList"></div>
+      <p class="note" style="margin-top:12px">Name photos by what they show, like <b>barge-crane.jpg</b> or <b>office-interior.jpg</b>. When those words are spoken, the photo pops in for 1.8 s.</p>
+    </div>
+  </div>
+
+  <div class="pane" id="tab-more">
+    <div class="group"><h3>Speech model</h3>
+      <div class="field"><select id="model">
+        <option value="onnx-community/whisper-base.en_timestamped" selected>English (~80 MB, once)</option>
+        <option value="onnx-community/whisper-base_timestamped">Multilingual / Spanish (~80 MB, once)</option>
+      </select></div>
+      <div class="note" id="modelStatus">Downloads the first time, then cached.</div>
+    </div>
+    <div class="group"><h3>Tips</h3>
+      <p class="note">Rendering runs in real time: a 45 s clip takes about 45 s. Keep this tab visible. Use Chrome for MP4 exports that Instagram and TikTok accept. Turn captions off on videos that already have captions.</p>
+    </div>
+  </div>
+
+  <div class="sidefoot"><button class="btn dark" id="savePreset" style="flex:1">Save brand &amp; style</button></div>
+</aside>
+</div>
+
+<div id="preview"><video controls playsinline></video><img alt="" style="display:none"></div>
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

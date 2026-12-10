@@ -1,0 +1,75 @@
+"""clip-ship importer: paste a video link (YouTube, etc.), get back an MP4.
+Only for videos you own or have rights to use.
+Env vars:
+  CLIPSHIP_TOKEN   optional backup secret for calls from anywhere else (curl, other tools).
+  ALLOWED_ORIGINS  comma list of your clip-ship sites (e.g. https://your-site.netlify.app).
+                   Browsers from these sites are trusted without a token.
+  MAX_MINUTES      longest video allowed (default 20).
+  YTDLP_COOKIES    optional. Netscape cookies.txt contents, helps when YouTube asks "confirm you're not a bot".
+"""
+import os, tempfile, shutil, glob, re, subprocess, json
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse
+from starlette.background import BackgroundTask
+
+TOKEN = os.environ.get("CLIPSHIP_TOKEN", "")
+MAX_MIN = float(os.environ.get("MAX_MINUTES", "20"))
+ORIGINS = [o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "*").split(",") if o.strip()]
+COOKIES = None
+if os.environ.get("YTDLP_COOKIES"):
+    COOKIES = "/tmp/yt_cookies.txt"; open(COOKIES, "w").write(os.environ["YTDLP_COOKIES"])
+
+app = FastAPI(title="clip-ship importer")
+app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=["GET", "POST", "OPTIONS"],
+                   allow_headers=["*"], expose_headers=["Content-Disposition", "X-Title"])
+
+def check(req: Request, token: str | None):
+    # Requests from your own clip-ship sites (ALLOWED_ORIGINS) need no token.
+    origin = req.headers.get("origin", "")
+    if origin and "*" not in ORIGINS and origin in ORIGINS: return
+    t = token or req.headers.get("x-clipship-token", "")
+    if not TOKEN or t != TOKEN: raise HTTPException(401, "Not allowed: open clip-ship from an allowed site, or send the token")
+
+def ytdlp_base():
+    b = ["yt-dlp", "--no-playlist", "--no-warnings", "--restrict-filenames"]
+    if COOKIES: b += ["--cookies", COOKIES]
+    return b
+
+@app.get("/health")
+def health(): return {"ok": True}
+
+@app.get("/info")
+def info(url: str, req: Request, token: str | None = None):
+    check(req, token)
+    r = subprocess.run(ytdlp_base() + ["-J", url], capture_output=True, text=True, timeout=60)
+    if r.returncode: raise HTTPException(400, friendly(r.stderr))
+    j = json.loads(r.stdout)
+    return {"title": j.get("title"), "duration": j.get("duration"), "uploader": j.get("uploader"), "thumbnail": j.get("thumbnail")}
+
+@app.get("/fetch")
+def fetch(url: str, req: Request, token: str | None = None):
+    check(req, token)
+    if not re.match(r"^https?://", url): raise HTTPException(400, "Not a link")
+    d = tempfile.mkdtemp()
+    cmd = ytdlp_base() + [
+        "--match-filter", f"duration <=? {int(MAX_MIN*60)}",
+        "-f", "bv*[height<=1920][ext=mp4]+ba[ext=m4a]/b[ext=mp4]/bv*+ba/b",
+        "--merge-output-format", "mp4", "-o", f"{d}/%(title).80s.%(ext)s", url]
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
+    files = glob.glob(f"{d}/*.mp4")
+    if r.returncode or not files:
+        shutil.rmtree(d, ignore_errors=True)
+        msg = friendly(r.stderr) if r.returncode else f"Video is longer than {MAX_MIN:g} minutes or not available as MP4"
+        raise HTTPException(400, msg)
+    f = files[0]; name = os.path.basename(f)
+    return FileResponse(f, media_type="video/mp4", filename=name, headers={"X-Title": name},
+                        background=BackgroundTask(shutil.rmtree, d, ignore_errors=True))
+
+def friendly(err: str) -> str:
+    e = err or ""
+    if "confirm you" in e.lower() or "sign in to confirm" in e.lower():
+        return "YouTube is blocking the server ('confirm you're not a bot'). Add YTDLP_COOKIES on the server, or download the video in YouTube Studio and drop the file in. (" + (e.strip().splitlines() or [''])[-1][:160] + ")"
+    if "private" in e.lower(): return "That video is private."
+    if "unavailable" in e.lower(): return "That video is unavailable."
+    return (e.strip().splitlines() or ["Download failed"])[-1][:300]

@@ -1,0 +1,23 @@
+{
+  "name": "Your Brand",
+  "site": "yourbrand.com",
+  "accent": "#FF7A1A",
+  "dark": "#1E1E1E",
+  "end_cta": "Learn more",
+  "youtube_channel": "https://www.youtube.com/@yourchannel",
+  "instagram_url": "",
+  "copy_to": "",
+  "start_date": "",
+  "days": 30,
+  "post_prefix": "CS",
+  "cta": "Want one? Get details at yourbrand.com",
+  "hashtags": "#yourbrand #behindthescenes",
+  "linkedin_hashtags": "#yourindustry #smallbusiness",
+  "linkedin_blurb": "Your Brand does X for Y. Learn more: yourbrand.com",
+  "topic_hashtags": [["tour|walkthrough|inside", "#tour"], ["before|after|reveal", "#beforeandafter"]],
+  "skip_video_ids": [],
+  "hook_fix": {},
+  "exclude_regex": "giveaway|live stream|livestream|q&a live",
+  "price_regex": "\\$\\s?\\d|\\bcost|\\bprice|\\bbudget|breakdown",
+  "keyword_regex": "tour|before|after|reveal|finished|build|how to|tip|mistake|install|kitchen|bathroom|inside"
+}

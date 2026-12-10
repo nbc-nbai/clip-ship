@@ -1,0 +1,9 @@
+youtube/
+instagram/
+clips/
+posting/
+posting_manifest.*
+content_index.csv
+batch.log
+__pycache__/
+.DS_Store
