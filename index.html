@@ -12,7 +12,7 @@
 <body>
 <nav>
   <a class="brand" href="index.html"><svg width="30" height="30" viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="10" width="28" height="14" rx="2" fill="none" stroke="#FF7A1A" stroke-width="2.5"/><path d="M9 13v8M14 13v8M19 13v8M24 13v8" stroke="#FF7A1A" stroke-width="2"/><path d="M2 28c4 3 8 3 15 0s11-3 15 0" stroke="#5EC8F2" stroke-width="2.5" fill="none"/></svg>clip-ship <span class="tag mono">OPEN SOURCE</span></a>
-  <div class="links"><a href="#how">How it works</a><a href="app.html">Demo</a><a href="studio/">Studio</a><a href="#get">Get the repo</a></div>
+  <div class="links"><a href="#how">How it works</a><a href="#ideas">Suggest a feature</a><a href="app.html">Demo</a><a href="studio/">Studio</a><a href="#get">Get the repo</a></div>
 </nav>
 
 <header class="wrap" style="display:flex;flex-wrap:wrap;gap:40px;align-items:center;padding-top:32px">
@@ -75,6 +75,21 @@
       <p class="sr"><label>Leave blank <input name="bot-field"></label></p>
       <div style="flex:1 1 220px"><label for="email" class="sr">Email</label><input id="email" type="email" name="email" placeholder="you@company.com" required></div>
       <button class="btn" type="submit">Unlock it</button>
+    </form>
+  </div>
+</div></section>
+
+<section id="ideas" style="padding-top:0"><div class="wrap">
+  <div class="card" style="padding:28px">
+    <h2 style="font-size:26px;margin:0 0 6px">What should clip-ship do next?</h2>
+    <p style="color:var(--mute);margin:0 0 16px">New hook styles, caption looks, platforms, scheduling. Tell us and we'll build the popular ones.</p>
+    <form name="clip-ship-ideas" method="POST" action="index.html#ideas" data-netlify="true" netlify-honeypot="bot-field" style="display:flex;gap:10px;flex-wrap:wrap">
+      <input type="hidden" name="form-name" value="clip-ship-ideas"><input type="hidden" name="source" value="landing">
+      <p class="sr"><label>Leave blank <input name="bot-field"></label></p>
+      <div style="flex:0 1 200px"><label for="itype">Type</label><select id="itype" name="type"><option>Hook styles</option><option>Caption looks</option><option>Platforms</option><option>Calendar / scheduling</option><option>Other</option></select></div>
+      <div style="flex:1 1 260px"><label for="idea">Your idea</label><input id="idea" name="idea" required placeholder="e.g. question-style hooks, TikTok export"></div>
+      <div style="flex:1 1 200px"><label for="iemail">Email (optional)</label><input id="iemail" name="email" type="email" placeholder="you@company.com"></div>
+      <div style="align-self:flex-end"><button class="btn" type="submit">Send idea</button></div>
     </form>
   </div>
 </div></section>

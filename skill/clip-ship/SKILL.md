@@ -34,3 +34,18 @@ Then spot-check 3 clips: `ffmpeg -ss 1 -i clips/<name>/video.mp4 -frames:v 1 /tm
 
 ## Single videos
 For one video or an Instagram Reel, use Studio (`studio/` on the site): upload or paste a link, set the brand preset, export.
+
+## Posting calendar (hand-off to a posting agent)
+Both the pipeline (`posting_manifest.json` / `.csv`) and Studio ("JSON for your AI agent" / "Download CSV") produce one row per post:
+
+| field | meaning |
+|---|---|
+| `date` | YYYY-MM-DD |
+| `time_ct` / `time_local` | post time (pipeline uses Central Time; Studio uses the browser's time zone, named in `timezone`) |
+| `platform` | e.g. `Instagram Reel + Facebook Reel`, `LinkedIn` |
+| `folder` + `media_file` (pipeline) or `clip_file` (Studio) | the video to post |
+| `cover_file` (pipeline) | cover image for that platform |
+| `caption`, `hashtags` | post text |
+| `status` | `READY` or `CHECK PRICE` |
+
+A posting agent should: post only `READY` rows, ask the owner before posting anything, never edit prices or claims, and log the post URL back next to each row.

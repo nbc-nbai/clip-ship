@@ -320,7 +320,10 @@ function openModal({ img, video }) {
   if (video) { v.src = video; v.play().catch(() => {}); } if (img) i.src = img;
   pv.style.display = 'flex';
 }
+const ONE = matchMedia('(max-width: 640px)').matches; // phones: one clip at a time
 function addFiles(files) {
+  files = [...files].filter(f => f.type.startsWith('video/'));
+  if (ONE && files.length) { files = files.slice(0, 1); queue.splice(0).forEach(it => it.el.remove()); }
   for (const file of files) {
     if (!file.type.startsWith('video/')) continue;
     const item = { file, url: URL.createObjectURL(file), hook: '', captions: true };
@@ -344,7 +347,7 @@ function addFiles(files) {
     el.querySelector('.name').textContent = file.name.replace(/\.[^.]+$/, '');
     el.querySelector('.hook').oninput = (e) => item.hook = e.target.value;
     el.querySelector('.cap').onchange = (e) => { item.captions = e.target.checked; };
-    el.querySelector('.rm').onclick = () => { queue.splice(queue.indexOf(item), 1); el.remove(); updateCount(); };
+    el.querySelector('.rm').onclick = () => { queue.splice(queue.indexOf(item), 1); el.remove(); updateCount(); drawCal(); };
     el.querySelector('.go').onclick = () => run(item);
     el.querySelector('.thumbwrap').onclick = () => item.outUrl ? openModal({ video: item.outUrl }) : (item.pvImg ? openModal({ img: item.pvImg }) : openModal({ video: item.url }));
     const showPv = async (which) => { const st = el.querySelector('.status'); setChip(item, 'Previewing', 'run'); st.textContent = 'Building preview…';
@@ -368,9 +371,9 @@ async function run(item) {
   item.el.querySelectorAll('button').forEach(b => b.disabled = true); setChip(item, 'Rendering', 'run'); bar.parentElement.classList.remove('det'); bar.style.width = '0';
   try {
     const { blob, ext } = await render(item, (s) => st.textContent = s, (f) => { bar.parentElement.classList.add('det'); bar.style.width = `${Math.round(f * 100)}%`; st.textContent = `Rendering… ${Math.round(f * 100)}%`; });
-    const url = URL.createObjectURL(blob), name = item.file.name.replace(/\.[^.]+$/, '') + `_clipship.${ext}`; item.outUrl = url;
+    const url = URL.createObjectURL(blob), name = item.file.name.replace(/\.[^.]+$/, '') + `_clipship.${ext}`; item.outUrl = url; item.outName = name;
     out.innerHTML = `<a class="dl" href="${url}" download="${escH(name)}">${ICON.dl} Download</a>`;
-    st.textContent = `Done · ${(blob.size / 1e6).toFixed(1)} MB ${ext.toUpperCase()} · click the thumbnail to watch`; bar.style.width = '100%'; setChip(item, 'Rendered', 'ok'); if (!unlocked()) { bumpUse(); updateGate(); }
+    st.textContent = `Done · ${(blob.size / 1e6).toFixed(1)} MB ${ext.toUpperCase()} · click the thumbnail to watch`; bar.style.width = '100%'; setChip(item, 'Rendered', 'ok'); if (!unlocked()) { bumpUse(); updateGate(); } drawCal();
   } catch (e) { console.error(e); st.textContent = 'Error: ' + e.message; setChip(item, 'Error', 'err'); }
   item.el.querySelectorAll('button').forEach(b => b.disabled = false); busy = false;
 }
@@ -410,7 +413,7 @@ function updateGate(msg) {
   const g = $('gate'); if (!g) return;
   if (unlocked()) { g.querySelector('.gmsg').textContent = 'Unlocked: link import on, no watermark.'; g.querySelector('form').style.display = 'none'; g.classList.add('ok'); return; }
   const left = Math.max(0, GATE.free - usedToday());
-  g.querySelector('.gmsg').textContent = msg || `Free: ${left} of ${GATE.free} exports left today · small watermark · YouTube/Instagram links locked. Add your email to unlock + get the repo skill.`;
+  g.querySelector('.gmsg').textContent = msg || `Free: ${left} of ${GATE.free} clips left today (small watermark). Add your email for unlimited clips, no watermark, the full calendar and the Claude skill.`;
 }
 $('gateForm').onsubmit = async (e) => {
   e.preventDefault(); const email = $('gateEmail').value.trim(); if (!/^\S+@\S+\.\S+$/.test(email)) return;
@@ -429,7 +432,6 @@ $('linkCfg').onclick = () => { const s = $('linkSettings'); s.style.display = s.
 $('impSave').onclick = () => { imp.url = $('impUrl').value.trim().replace(/\/+$/, ''); imp.token = $('impTok').value.trim(); save('clipship.importer', imp); $('linkStatus').textContent = 'Importer saved.'; $('linkSettings').style.display = 'none'; };
 async function importLink() {
   const link = $('linkIn').value.trim(); if (!link) return;
-  if (!unlocked()) { updateGate('YouTube and Instagram links unlock with your email (free). Uploads work without it.'); $('gate').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   if (!imp.url) { $('linkSettings').style.display = 'grid'; $('linkStatus').textContent = 'Importer not set up yet: add the server URL in config.js (or ⚙).'; return; }
   $('linkGo').disabled = true; $('linkGo').classList.add('spin'); document.querySelector('.uploader').classList.add('importing');
   const t0 = Date.now(), tick = () => { $('linkStatus').textContent = `Fetching video… ${Math.round((Date.now() - t0) / 1000)}s (can take a minute)`; }; tick(); const timer = setInterval(tick, 1000);
@@ -448,5 +450,48 @@ $('linkIn').onkeydown = (e) => { if (e.key === 'Enter') importLink(); };
 
 // ---------- arrive from the start page: ?link=… or #upload ----------
 { const q = new URLSearchParams(location.search).get('link');
-  if (q) { $('linkIn').value = q; if (unlocked()) importLink(); else updateGate('Add your email to import this link (free). Or drop a video file below.'); }
+  if (q) { $('linkIn').value = q; importLink(); }
   if (location.hash === '#upload') $('drop').scrollIntoView({ block: 'center' }); }
+
+// ---------- posting calendar (on screen + CSV + JSON for AI agents) ----------
+const pad = (n) => String(n).padStart(2, '0');
+const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+{ const t = new Date(); t.setDate(t.getDate() + 1); $('calStart').value = iso(t); }
+function calRows() {
+  const b = readBrand(), done = queue.filter(i => i.outUrl), start = new Date($('calStart').value + 'T12:00:00'), rows = [];
+  done.forEach((it, k) => {
+    const d = new Date(start); d.setDate(start.getDate() + k);
+    const hook = (it.el.querySelector('.hook').value || it.file.name.replace(/\.[^.]+$/, '')).replace(/\s*\|\s*/g, ' ').trim();
+    const caption = `${hook}\n\n${[b.cta, b.site].filter(Boolean).join(' · ')}`.trim();
+    const base = { date: iso(d), clip_file: it.outName, hook, caption, status: 'READY' };
+    rows.push({ ...base, time_local: '12:00', platform: 'Instagram Reel + Facebook Reel' });
+    if ([1, 3, 5].includes(d.getDay())) rows.push({ ...base, time_local: '08:00', platform: 'LinkedIn' });
+  });
+  return rows.sort((a, z) => (a.date + a.time_local).localeCompare(z.date + z.time_local));
+}
+function drawCal() {
+  const rows = calRows(); $('cal').style.display = rows.length ? 'block' : 'none'; if (!rows.length) return;
+  const g = $('calGrid'); g.innerHTML = ''; const start = new Date($('calStart').value + 'T12:00:00');
+  const days = Math.max(7, Math.ceil((new Date(rows[rows.length - 1].date + 'T12:00:00') - start) / 864e5 / 7 + 1) * 7);
+  for (let i = 0; i < days; i++) {
+    const d = new Date(start); d.setDate(start.getDate() + i); const posts = rows.filter(r => r.date === iso(d));
+    const c = document.createElement('div'); c.className = 'calday' + (posts.length ? '' : ' empty');
+    const h = document.createElement('div'); h.className = 'd'; h.textContent = d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); c.append(h);
+    posts.forEach(r => { const p = document.createElement('div'); p.className = 'p'; const t = document.createElement('b'); t.textContent = `${r.time_local} · ${r.platform.replace('Instagram Reel + Facebook Reel', 'Reels + FB')}`; p.append(t, document.createTextNode(r.hook)); c.append(p); });
+    g.append(c);
+  }
+  $('calNote').textContent = unlocked() ? `${rows.length} posts from ${queue.filter(i => i.outUrl).length} clips. Make more clips to fill the month.`
+    : `${rows.length} posts from your free clips. Add your email above for unlimited clips and a full 30-day calendar.`;
+}
+function dl(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+$('calCsv').onclick = () => { const r = calRows(), cols = ['date', 'time_local', 'platform', 'clip_file', 'hook', 'caption', 'status']; dl('clip-ship-calendar.csv', [cols.join(','), ...r.map(x => cols.map(c => csvCell(x[c])).join(','))].join('\n'), 'text/csv'); };
+$('calJson').onclick = () => dl('posting_manifest.json', JSON.stringify({ generator: 'clip-ship', timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, note: 'Hand this to your posting agent. Post clip_file with caption at date + time_local on platform. Get approval before posting.', posts: calRows() }, null, 1), 'application/json');
+$('calStart').onchange = drawCal;
+
+// ---------- feature ideas ----------
+$('ideaForm').onsubmit = async (e) => {
+  e.preventDefault(); const idea = $('ideaText').value.trim(); if (!idea) return;
+  try { await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ 'form-name': 'clip-ship-ideas', type: $('ideaType').value, idea, email: load('clipship.unlocked', '') || '', source: 'studio' }).toString() }); $('ideaMsg').textContent = 'Thanks! Got it.'; $('ideaText').value = ''; }
+  catch { $('ideaMsg').textContent = 'Could not send. Try again in a moment.'; }
+};

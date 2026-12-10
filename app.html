@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script src="studio/config.js"></script>
 <style>
 .lane{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
 .lane .card{flex:1 1 200px;padding:14px 16px;opacity:.45;transition:opacity .3s,border-color .3s}
@@ -60,7 +61,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 #gate{border-color:var(--orange)}
 .hide{display:none}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-6px) rotate(.6deg)}}
-@media (max-width:760px){.port{height:320px}.port .scale{transform:scale(.62);transform-origin:left bottom;position:absolute;inset:0;width:161%}}
+.port .scale{position:absolute;left:0;top:0;height:400px;transform-origin:0 0}
+@media (max-width:640px){.idle{display:none!important}}
 </style>
 </head>
 <body>
@@ -70,9 +72,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 </nav>
 <main class="wrap" style="padding-bottom:64px">
   <h1 style="font-size:clamp(30px,4vw,44px);margin:8px 0 6px">Load the ship</h1>
-  <p style="color:var(--mute);margin:0 0 18px">Paste your channel and see what a month of clips looks like. <span class="mono" style="font-size:12px;color:var(--dim)">Sample preview: titles are examples.</span></p>
+  <p style="color:var(--mute);margin:0 0 18px">Paste your YouTube channel. We find your best videos so you can clip them.</p>
   <form id="f" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
-    <div style="flex:2 1 320px"><label for="url">YouTube or Instagram channel</label><input id="url" placeholder="youtube.com/@yourchannel" required></div>
+    <div style="flex:2 1 320px"><label for="url">YouTube channel</label><input id="url" placeholder="youtube.com/@yourchannel" required></div>
     <button class="btn" type="submit" id="go">Ship it</button>
   </form>
   <p style="font-size:14px;color:var(--dim);margin:10px 0 0">Just one video? <a href="studio/#upload">Upload it</a> or <a href="studio/">paste a link in Studio</a>.</p>
@@ -84,8 +86,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
   </div>
 
   <div class="port" aria-hidden="true">
-    <div class="sun"></div>
-    <div class="scale">
+    <div class="scale" id="scale">
+      <div class="sun"></div>
       <div class="crane-boom"></div><div class="crane-post"></div><div class="crane-cab"></div>
       <div class="trolley" id="trolley"><div class="cable" id="cable"></div><div class="hook" id="hook" style="top:60px"></div></div>
       <div class="dock"><i style="left:30px"></i><i style="left:140px"></i><i style="left:250px"></i></div>
@@ -97,26 +99,22 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
         <div class="box b4" id="c4"><span>CONTENT</span></div>
         <div class="hull"><b></b><span>CLIP-SHIP · 30 DAYS</span></div>
       </div></div>
+      <div class="sea"></div>
     </div>
-    <div class="sea"></div>
     <div class="idle" id="idle">PASTE A CHANNEL TO START LOADING</div>
   </div>
   <div class="card" id="done" style="margin-top:16px;align-items:center;gap:16px;flex-direction:row;flex-wrap:wrap;justify-content:space-between;display:none">
     <div style="text-align:left"><div class="step mono" style="color:var(--orange)">SHIPPED</div><div style="font:700 22px 'Space Grotesk',sans-serif" id="doneTxt"></div></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="#gate">Get the full schedule</a><a class="btn ghost" href="studio/">Make a clip now</a></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="#results">Clip one free</a><a class="btn ghost" href="#gate">Unlock all</a></div>
   </div>
 
   <section id="results" class="hide" style="padding:40px 0 0">
-    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><h2 style="font-size:24px;margin:0">Clips</h2><span class="mono" style="font-size:12px;color:var(--dim)" id="clipCount"></span></div>
-    <div class="clips" id="clips" style="margin-top:14px"></div>
-    <div class="pager" id="cPager"><button id="cPrev" aria-label="Previous clips">‹</button><span id="cPage"></span><button id="cNext" aria-label="Next clips">›</button></div>
-
-    <h2 style="font-size:24px;margin:36px 0 12px">Posting schedule</h2>
-    <div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Time (CT)</th><th>Platform</th><th>Clip</th><th>Status</th></tr></thead><tbody id="sched"></tbody></table></div>
-    <div class="pager"><button id="sPrev" aria-label="Previous page">‹</button><span id="sPage"></span><button id="sNext" aria-label="Next page">›</button></div>
-
-    <div class="card" id="gate" style="margin-top:32px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;padding:28px">
-      <div style="flex:1 1 340px"><div class="step mono" style="color:var(--orange)">UNLOCK FREE</div><h2 style="font-size:26px;margin:6px 0 8px" id="gateH">Run this on your real channel</h2><p style="color:var(--mute);margin:0">Your email unlocks the full preview, YouTube + Instagram links and no watermark in Studio, plus the Claude skill that runs the whole pipeline for you.</p></div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><h2 style="font-size:24px;margin:0">Your top videos</h2><span class="mono" style="font-size:12px;color:var(--dim)" id="clipCount"></span></div>
+    <p style="color:var(--mute);margin:6px 0 14px">Clip any 3 free today. Studio adds the hook, captions and end card, then builds your posting calendar (on screen, CSV, and JSON for your AI agent).</p>
+    <div class="clips" id="clips"></div>
+    <p class="err" id="chErr" style="color:#FF9A9A"></p>
+<div class="card" id="gate" style="margin-top:32px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;padding:28px">
+      <div style="flex:1 1 340px"><div class="step mono" style="color:var(--orange)">UNLOCK FREE</div><h2 style="font-size:26px;margin:6px 0 8px" id="gateH">Clip your whole channel</h2><p style="color:var(--mute);margin:0">Your email unlocks unlimited clips with no watermark, the full 30-day calendar, and the Claude skill that runs the whole pipeline for you.</p></div>
       <form id="gf" style="flex:1 1 320px;display:flex;gap:10px;flex-wrap:wrap">
         <div style="flex:1 1 200px"><label for="em" class="sr">Email</label><input id="em" type="email" placeholder="you@company.com" required></div>
         <button class="btn" type="submit">Unlock</button>
@@ -124,20 +122,16 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
     </div>
   </section>
 </main>
+<form name="clip-ship-ideas" data-netlify="true" hidden><input name="type"><input name="idea"><input name="email"><input name="source"></form>
 <footer><div class="wrap">Want it done for you? <a href="https://the-no-brainer.com">No Brainer AI</a> runs it.</div></footer>
 <script>
 const $ = id => document.getElementById(id);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const KEY = 'clipship.unlocked';
 const isUnlocked = () => { try { return !!JSON.parse(localStorage.getItem(KEY)); } catch { return false; } };
-const HOOKS = ['The before and after','Full walkthrough','How we did the hard part','The big reveal','Day one vs. done','The detail nobody notices','What it looked like at the start','Inside look','Finishing touches','The view from the top','Three mistakes to avoid','What it really took','Behind the scenes','Customer reaction','Why we do it this way','The 10-second tour'];
-const CAPS = ['this is the <em>part</em> nobody','and that is <em>why</em> we','you have to <em>see</em> this','watch what <em>happens</em> next'];
-const BG = ['#1F4E79','#2E5E4E','#5A3A6E','#6E3B2E','#2B4C6F','#3E5A2B'];
-const N_CLIPS = 59, PER = 4, FREE_CLIP_PAGES = 1, FREE_WEEKS = 1;
-let clips = [], rows = [], cp = 0, sp = 0;
-
+let found = null;
 function step(n, cls, txt) { const c = $('s' + n); c.classList.remove('on', 'done'); c.classList.add(cls); $('t' + n).textContent = txt; }
-async function lift(i) {                      // crane drops container i onto the ship
+async function lift(i) {
   const x = [120, 252, 384, 252][i - 1] + 300 + 63, drop = i === 4 ? 84 : 146;
   $('trolley').style.transform = `translateX(${x}px)`; await wait(700);
   $('cable').style.height = drop + 'px'; $('hook').style.top = drop + 'px';
@@ -149,55 +143,53 @@ function reset() {
   $('ship').style.transition = 'none'; $('ship').classList.remove('sail'); void $('ship').offsetWidth; $('ship').style.transition = '';
   $('trolley').style.transform = 'translateX(160px)'; $('done').style.display = 'none';
 }
-function build(channel) {
-  const name = (channel.match(/@([\w.-]+)/) || [, 'your channel'])[1];
-  clips = Array.from({ length: N_CLIPS }, (_, i) => ({ hook: HOOKS[i % HOOKS.length], cap: CAPS[i % CAPS.length], s: 28 + (i * 7) % 22, bg: BG[i % BG.length] }));
-  rows = []; const start = new Date(); let k = 0;
-  for (let d = 1; d <= 30; d++) { const day = new Date(start); day.setDate(start.getDate() + d); const ds = day.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }), wd = day.getDay();
-    if ([1, 3, 5].includes(wd)) rows.push([ds, '8:00 AM', 'LinkedIn', clips[k % N_CLIPS].hook, d]);
-    rows.push([ds, '12:00 PM', 'Reels + FB', clips[k++ % N_CLIPS].hook, d]);
-    if (wd % 6) rows.push([ds, '6:00 PM', 'Reels + FB', clips[k++ % N_CLIPS].hook, d]); }
-  $('clipCount').textContent = `${N_CLIPS} clips (sample)`; $('doneTxt').textContent = `${N_CLIPS} clips · ${rows.length} posts · 30 days`;
-  $('gateH').textContent = name === 'your channel' ? 'Run this on your real channel' : `Run this on @${name} for real`;
-  cp = 0; sp = 0; drawClips(); drawSched();
+async function lookup(ch) {
+  const api = ((window.CLIPSHIP_CONFIG || {}).importerUrl || '').replace(/\/+$/, '');
+  if (!api) throw new Error('Channel lookup is not set up yet.');
+  if (!/^https?:\/\//.test(ch)) ch = 'https://www.youtube.com/' + ch.replace(/^\/+/, '').replace(/^(www\.)?youtube\.com\//, '');
+  const r = await fetch(`${api}/channel?n=12&url=${encodeURIComponent(ch)}`);
+  if (!r.ok) { let m = `Error ${r.status}`; try { m = (await r.json()).detail || m; } catch {} throw new Error(m); }
+  return r.json();
 }
-function drawClips() {
-  const el = $('clips'); el.innerHTML = ''; const open = isUnlocked(), per = open ? 8 : 3, pages = open ? Math.ceil(clips.length / per) : 1;
-  clips.slice(cp * per, cp * per + per).forEach((c, i) => {
-    const d = document.createElement('div'); d.className = 'clip';
-    d.style.background = `linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,.55)), ${c.bg}`;
-    d.innerHTML = `<div class="hk"></div><div class="cap">${c.cap}</div><div class="meta"><span>${c.s}s · 9:16</span><span>#${cp * per + i + 1}</span></div>`;
-    d.querySelector('.hk').textContent = c.hook.toUpperCase(); el.append(d);
+const fmtViews = (v) => v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? Math.round(v / 1e3) + 'K' : String(v || 0);
+function drawVideos() {
+  const el = $('clips'); el.innerHTML = ''; const vids = found.videos.slice(0, 3);
+  vids.forEach(v => {
+    const a = document.createElement('a'); a.className = 'clip'; a.href = 'studio/?link=' + encodeURIComponent(v.url);
+    a.style.background = `linear-gradient(180deg, rgba(0,0,0,.1), rgba(0,0,0,.75)), #12283D center/cover`;
+    a.style.backgroundImage = `linear-gradient(180deg, rgba(0,0,0,.1), rgba(0,0,0,.8)), url("${encodeURI(v.thumbnail)}")`;
+    a.style.textDecoration = 'none';
+    a.innerHTML = `<div class="meta"><span></span><span>9:16</span></div><div class="cap" style="text-transform:none;font-size:14px"></div><span class="btn" style="min-height:40px;font-size:14px">Clip this free</span>`;
+    a.querySelector('.meta span').textContent = fmtViews(v.views) + ' views'; a.querySelector('.cap').textContent = v.title;
+    el.append(a);
   });
-  if (!open) {
-    const l = document.createElement('a'); l.className = 'lockcard'; l.href = '#gate';
+  const more = Math.max(0, found.total - vids.length);
+  if (more) { const l = document.createElement('a'); l.className = 'lockcard'; l.href = '#gate';
     l.innerHTML = `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><b></b><span style="color:var(--orange)">Unlock free</span>`;
-    l.querySelector('b').textContent = `+${clips.length - per} more clips`; el.append(l);
-  }
-  $('cPager').style.display = pages > 1 ? 'flex' : 'none';
-  $('cPage').textContent = `${cp + 1} / ${pages}`; $('cPrev').disabled = cp === 0; $('cNext').disabled = cp >= pages - 1;
+    l.querySelector('b').textContent = `+${more} more videos`; el.append(l); }
+  $('clipCount').textContent = `${found.total} recent videos checked`;
 }
-function drawSched() {
-  const ROWS = 7, pages = Math.ceil(rows.length / ROWS), locked = !isUnlocked() && sp >= 1;
-  const show = rows.slice(sp * ROWS, sp * ROWS + (locked ? 3 : ROWS)), tb = $('sched'); tb.innerHTML = '';
-  show.forEach(r => { const tr = document.createElement('tr'); if (locked) tr.className = 'locked';
-    [r[0], r[1], r[2], r[3], locked ? 'Locked' : 'Ready'].forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.append(td); }); tb.append(tr); });
-  if (locked) { const tr = document.createElement('tr'); tr.innerHTML = `<td colspan="5" style="text-align:center;padding:18px"><a class="btn" href="#gate">Unlock all ${rows.length} posts</a></td>`; tb.append(tr); }
-  $('sPage').textContent = `${sp + 1} / ${pages}`; $('sPrev').disabled = sp === 0; $('sNext').disabled = sp >= pages - 1 || locked;
-}
-$('cPrev').onclick = () => { cp--; drawClips(); }; $('cNext').onclick = () => { cp++; drawClips(); };
-$('sPrev').onclick = () => { sp--; drawSched(); }; $('sNext').onclick = () => { sp++; drawSched(); };
-
 $('f').onsubmit = async e => {
   e.preventDefault(); const ch = $('url').value.trim(); if (!ch) return;
-  $('go').disabled = true; $('go').textContent = 'Loading…'; $('idle').style.display = 'none'; reset(); $('results').classList.add('hide'); await wait(300);
-  step(1, 'on', 'Pulling videos and transcripts…'); await lift(1); step(1, 'done', 'Archive on the dock');
-  step(2, 'on', 'Finding the best moments…'); await lift(2); await lift(3); step(2, 'done', `${N_CLIPS} clips cut`);
-  step(3, 'on', 'Loading the schedule…'); await lift(4);
-  build(ch); step(3, 'done', `${rows.length} posts scheduled`);
+  if (/instagram\.com/i.test(ch)) { location.href = 'studio/?link=' + encodeURIComponent(ch); return; }
+  $('go').disabled = true; $('go').textContent = 'Loading…'; $('idle').style.display = 'none'; reset(); $('results').classList.add('hide'); $('chErr').textContent = '';
+  found = null; let err = null; const job = lookup(ch).then(j => found = j).catch(x => err = x);
+  step(1, 'on', 'Finding your videos…'); await lift(1); await job;
+  if (err || !found || !found.videos.length) {
+    step(1, 'on', 'Could not read that channel'); $('results').classList.remove('hide'); $('clips').innerHTML = '';
+    $('chErr').innerHTML = ''; $('chErr').append((err ? err.message : 'No videos found') + '. ');
+    const a = document.createElement('a'); a.href = 'studio/'; a.textContent = 'Paste a single video link or upload in Studio'; $('chErr').append(a);
+    $('go').disabled = false; $('go').textContent = 'Try again'; $('idle').style.display = 'block'; $('idle').textContent = 'PASTE A CHANNEL TO START LOADING'; return;
+  }
+  step(1, 'done', `${found.total} videos found`);
+  step(2, 'on', 'Picking your best ones…'); await lift(2); await lift(3); step(2, 'done', 'Top 3 ready to clip');
+  step(3, 'on', 'Loading the calendar…'); await lift(4); step(3, 'done', 'Calendar builds as you clip');
+  drawVideos(); $('doneTxt').textContent = `${found.total} videos found · top 3 ready to clip`;
+  $('gateH').textContent = found.channel ? `Clip all of ${found.channel}` : 'Clip your whole channel';
   $('trolley').style.transform = 'translateX(160px)'; await wait(400);
   $('ship').classList.add('sail'); await wait(2400);
-  $('idle').textContent = 'SHIPPED · ' + N_CLIPS + ' CLIPS AT SEA'; $('idle').style.display = 'block'; $('done').style.display = 'flex'; $('results').classList.remove('hide');
+  $('idle').textContent = 'SHIPPED · YOUR BEST VIDEOS ARE IN PORT'; $('idle').style.display = 'block';
+  $('done').style.display = 'flex'; $('results').classList.remove('hide');
   $('go').disabled = false; $('go').textContent = 'Ship again';
   $('done').scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
@@ -208,6 +200,9 @@ $('gf').onsubmit = async e => {
   location.href = 'thanks.html';
 };
 $('trolley').style.transform = 'translateX(160px)';
+function fit() { const p = document.querySelector('.port'), k = Math.min(1, p.clientWidth / 900); const sc = $('scale');
+  sc.style.transform = `scale(${k})`; sc.style.width = (p.clientWidth / k) + 'px'; p.style.height = (400 * k) + 'px'; }
+fit(); addEventListener('resize', fit);
 </script>
 </body>
 </html>

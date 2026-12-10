@@ -167,6 +167,16 @@ a.dl.ghost{background:var(--card2);color:var(--text);border:1px solid var(--line
  input,select,textarea{font-size:16px}
  #preview video,#preview img{max-width:92vw;max-height:80vh}
 }
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px}
+.calday{min-height:92px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;font-size:11px;display:flex;flex-direction:column;gap:4px}
+.calday.empty{opacity:.45}.calday .d{color:var(--muted);font-weight:700}
+.calday .p{background:var(--card2);border-left:3px solid var(--accent);border-radius:4px;padding:3px 5px;line-height:1.25;overflow:hidden}
+.calday .p b{display:block;font-size:10px;color:var(--muted)}
+.mobile-hide{}
+@media (max-width:640px){
+ .calgrid{grid-template-columns:1fr}.calday{min-height:0}.calday.empty{display:none}
+ .tabs button[data-tab="broll"],.tabs button[data-tab="more"],#renderAll{display:none}
+}
 </style>
 </head>
 <body>
@@ -209,6 +219,27 @@ a.dl.ghost{background:var(--card2);color:var(--text);border:1px solid var(--line
   <div class="qhead"><h2>Your clips</h2><span class="count" id="qcount"></span><div class="spacer"></div><span class="status" id="globalStatus"></span></div>
   <div class="empty" id="empty">No clips yet. Upload a video or paste a link to start.</div>
   <div class="queue" id="queue"></div>
+
+  <section id="cal" style="display:none;margin-top:28px">
+    <div class="qhead" style="flex-wrap:wrap;gap:10px"><h2>Posting calendar</h2><div class="spacer"></div>
+      <label class="note" for="calStart">Start</label><input type="date" id="calStart" style="background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;min-height:44px">
+      <button class="btn dark" id="calCsv">Download CSV</button><button class="btn dark" id="calJson">JSON for your AI agent</button></div>
+    <div class="calgrid" id="calGrid"></div>
+    <p class="note" id="calNote"></p>
+  </section>
+
+  <section class="ideas" style="margin-top:28px;padding:16px;border:1px solid var(--line);border-radius:16px">
+    <h2 style="margin:0 0 4px;font-size:18px">What should clip-ship do next?</h2>
+    <p class="note" style="margin:0 0 10px">New hook styles, caption looks, platforms, anything. We read every one.</p>
+    <form id="ideaForm" style="display:flex;gap:8px;flex-wrap:wrap">
+      <label for="ideaType" style="position:absolute;left:-9999px">Type</label>
+      <select id="ideaType" style="background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:0 10px;min-height:44px"><option>Hook styles</option><option>Caption looks</option><option>Platforms</option><option>Calendar / scheduling</option><option>Other</option></select>
+      <label for="ideaText" style="position:absolute;left:-9999px">Your idea</label>
+      <input id="ideaText" required placeholder="e.g. a question-style hook, TikTok export…" style="flex:1 1 220px;background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:0 12px;min-height:44px">
+      <button class="btn gold" type="submit">Send</button>
+    </form>
+    <div class="note" id="ideaMsg" aria-live="polite"></div>
+  </section>
 </main>
 
 <aside class="side">
