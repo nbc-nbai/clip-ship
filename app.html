@@ -44,7 +44,7 @@
 .sea::before{content:"";position:absolute;left:0;right:0;top:-20px;height:40px;background:radial-gradient(circle at 40px -10px,transparent 34px,var(--sea) 35px) 0 0/80px 40px repeat-x;animation:wave 4s linear infinite}
 .msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .5s}
 .msg.on{opacity:1;pointer-events:auto}
-.idle{position:absolute;left:0;right:0;top:120px;text-align:center;color:var(--dim);font:700 13px 'Space Mono',monospace}
+.idle{position:absolute;left:0;right:0;top:16px;text-align:center;color:var(--dim);font:700 13px 'Space Mono',monospace}
 /* results */
 .clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .clip{aspect-ratio:9/16;border-radius:12px;overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:12px;color:#fff}
@@ -77,6 +77,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
     <div style="flex:2 1 320px"><label for="url">YouTube channel</label><input id="url" placeholder="youtube.com/@yourchannel" required></div>
     <button class="btn" type="submit" id="go">Ship it</button>
   </form>
+  <p class="err" id="chErr" role="alert" style="color:#FF9A9A;margin:10px 0 0"></p>
   <p style="font-size:14px;color:var(--dim);margin:10px 0 0">Just one video? <a href="studio/#upload">Upload it</a> or <a href="studio/">paste a link in Studio</a>.</p>
 
   <div class="lane">
@@ -112,7 +113,6 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
     <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><h2 style="font-size:24px;margin:0">Your top videos</h2><span class="mono" style="font-size:12px;color:var(--dim)" id="clipCount"></span></div>
     <p style="color:var(--mute);margin:6px 0 14px">Clip any 3 free today. Studio adds the hook, captions and end card, then builds your posting calendar (on screen, CSV, and JSON for your AI agent).</p>
     <div class="clips" id="clips"></div>
-    <p class="err" id="chErr" style="color:#FF9A9A"></p>
 <div class="card" id="gate" style="margin-top:32px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;padding:28px">
       <div style="flex:1 1 340px"><div class="step mono" style="color:var(--orange)">UNLOCK FREE</div><h2 style="font-size:26px;margin:6px 0 8px" id="gateH">Clip your whole channel</h2><p style="color:var(--mute);margin:0">Your email unlocks unlimited clips with no watermark, the full 30-day calendar, and the Claude skill that runs the whole pipeline for you.</p></div>
       <form id="gf" style="flex:1 1 320px;display:flex;gap:10px;flex-wrap:wrap">
@@ -176,7 +176,7 @@ $('f').onsubmit = async e => {
   found = null; let err = null; const job = lookup(ch).then(j => found = j).catch(x => err = x);
   step(1, 'on', 'Finding your videos…'); await lift(1); await job;
   if (err || !found || !found.videos.length) {
-    step(1, 'on', 'Could not read that channel'); $('results').classList.remove('hide'); $('clips').innerHTML = '';
+    step(1, 'on', 'Could not read that channel');
     $('chErr').innerHTML = ''; $('chErr').append((err ? err.message : 'No videos found') + '. ');
     const a = document.createElement('a'); a.href = 'studio/'; a.textContent = 'Paste a single video link or upload in Studio'; $('chErr').append(a);
     $('go').disabled = false; $('go').textContent = 'Try again'; $('idle').style.display = 'block'; $('idle').textContent = 'PASTE A CHANNEL TO START LOADING'; return;
